@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Мои покупки</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container">
+    <header class="page-header">
+        <h1>Мои покупки</h1>
+        <p class="subtitle">История оформленных заказов</p>
+    </header>
+
+    <nav class="nav">
+        <a th:href="@{/}"          href="/">Книги</a>
+        <a th:href="@{/checkout}"  href="/checkout">Оформить покупку</a>
+        <a th:href="@{/purchases}" href="/purchases">Мои покупки</a>
+    </nav>
+
+    <p th:if="${#lists.isEmpty(purchases)}" class="empty">
+        Покупок пока нет. <a th:href="@{/checkout}">Оформить первую покупку →</a>
+    </p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(purchases)}">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Книга (ID)</th>
+                <th>Покупатель</th>
+                <th class="num">Кол-во</th>
+                <th class="num">Сумма</th>
+                <th>Дата</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${purchases}">
+                <td th:text="${p.id}">1</td>
+                <td th:text="${p.bookId}">1</td>
+                <td th:text="${p.customerName}">Иван</td>
+                <td class="num" th:text="${p.quantity}">1</td>
+                <td class="num" th:text="|${p.totalPrice} ₽|">0 ₽</td>
+                <td th:text="${p.createdAt}">—</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script th:src="@{/js/nav.js}"></script>
+</body>
+</html>

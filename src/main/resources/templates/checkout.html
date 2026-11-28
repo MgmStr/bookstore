@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Оформление покупки</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container">
+  <header class="page-header">
+    <h1>Оформление покупки</h1>
+    <p class="subtitle">Выберите книгу, укажите имя и количество</p>
+  </header>
+
+  <nav class="nav">
+    <a th:href="@{/}"          href="/">Книги</a>
+    <a th:href="@{/checkout}"  href="/checkout">Оформить покупку</a>
+    <a th:href="@{/purchases}" href="/purchases">Мои покупки</a>
+  </nav>
+
+  <section class="card">
+    <form id="purchaseForm" class="form" th:attr="data-api-url=@{/api/purchases}">
+
+      <label class="field">
+        <span>Книга</span>
+        <select id="bookId" required>
+          <option value="">— выберите книгу —</option>
+          <option th:each="book : ${books}"
+                  th:value="${book.id}"
+                  th:text="|${book.title} — ${book.author} (${book.price} ₽)|"></option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Ваше имя</span>
+        <input type="text" id="customerName" placeholder="Иван Иванов" required>
+      </label>
+
+      <label class="field">
+        <span>Количество</span>
+        <input type="number" id="quantity" value="1" min="1" required>
+      </label>
+
+      <button type="submit" class="btn" id="submitBtn">Купить</button>
+    </form>
+
+    <p id="message" class="message" role="status" aria-live="polite"></p>
+    <a id="purchasesLink" class="success-link" th:href="@{/purchases}" hidden>Перейти к покупкам →</a>
+  </section>
+</main>
+
+<script th:src="@{/js/nav.js}"></script>
+<script>
+  document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const form = e.target;
+    const messageEl = document.getElementById('message');
+    const linkEl = document.getElementById('purchasesLink');
+    const submitBtn = document.getElementById('submitBtn');
+
+    messageEl.textContent = '';
+    messageEl.className = 'message';
+    linkEl.hidden = true;
+
+    const body = {
+      bookId: document.getElementById('bookId').value,
+      customerName: document.getElementById('customerName').value.trim(),
+      quantity: parseInt(document.getElementById('quantity').value, 10)
+    };
+
+    submitBtn.disabled = true;
+
+    try {
+      const response = await fetch(form.dataset.apiUrl, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(body)
+      });
+
+      if (response.ok) {
+        const purchase = await response.json();
+        messageEl.textContent = 'Покупка оформлена! Сумма: ' + purchase.totalPrice + ' ₽';
+        messageEl.classList.add('ok');
+        linkEl.hidden = false;
+        form.reset();
+      } else {
+        let errorText = 'не удалось оформить покупку';
+        try {
+          const error = await response.json();
+          if (error && error.error) errorText = error.error;
+        } catch (_) { /* тело ответа не JSON */ }
+        messageEl.textContent = 'Ошибка: ' + errorText;
+        messageEl.classList.add('error');
+      }
+    } catch (err) {
+      messageEl.textContent = 'Ошибка сети: ' + err.message;
+      messageEl.classList.add('error');
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

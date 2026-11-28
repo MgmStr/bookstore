@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Книжный магазин — Книги</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="container">
+    <header class="page-header">
+        <h1>Книжный магазин</h1>
+        <p class="subtitle">Выберите книгу и оформите покупку</p>
+    </header>
+
+    <nav class="nav">
+        <a th:href="@{/}"          href="/">Книги</a>
+        <a th:href="@{/checkout}"  href="/checkout">Оформить покупку</a>
+        <a th:href="@{/purchases}" href="/purchases">Мои покупки</a>
+    </nav>
+
+    <p th:if="${#lists.isEmpty(books)}" class="empty">Книг пока нет.</p>
+
+    <div class="table-wrap" th:unless="${#lists.isEmpty(books)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Название</th>
+                <th>Автор</th>
+                <th class="num">Цена</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="book : ${books}">
+                <td th:text="${book.title}">Название</td>
+                <td th:text="${book.author}">Автор</td>
+                <td class="num" th:text="|${book.price} ₽|">0 ₽</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+
+<script th:src="@{/js/nav.js}"></script>
+</body>
+</html>
