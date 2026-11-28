@@ -1,4 +1,4 @@
-package org.example;
+package org.example.application;
 
 import org.example.domain.Book;
 
@@ -7,7 +7,7 @@ import java.util.Optional;
 
 public interface BookRepository {
     List<Book> findAll();
-    Optional<Book> finById(String id);
+    Optional<Book> findById(String id);
     Book save(Book book);
     void deleteById(String id);
 }

@@ -1,4 +1,4 @@
-package org.example.web;
+package org.example;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -10,3 +10,7 @@ public class BookstoreApplication {
         SpringApplication.run(BookstoreApplication.class, args);
     }
 }
+
+/*
+http://localhost:8080/swagger-ui.html
+ */

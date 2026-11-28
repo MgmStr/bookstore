@@ -1,4 +1,4 @@
-package config;
+package org.example.config;
 
 import org.example.application.BookRepository;
 import org.example.domain.Book;
