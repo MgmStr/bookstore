@@ -29,4 +29,8 @@ public class PurchaseDB implements PurchaseRepository {
         storage.put(purchase.getId(), purchase);
         return purchase;
     }
+    @Override
+    public void deleteById(String Id){
+        storage.remove(Id);
+    }
 }

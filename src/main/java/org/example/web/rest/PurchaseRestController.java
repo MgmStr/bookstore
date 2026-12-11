@@ -7,8 +7,10 @@ import org.example.application.PurchaseService;
 import org.example.domain.Purchase;
 import org.example.web.Dto.PurchaseDto;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.Principal;
 import java.util.List;
 
 @RestController
@@ -23,21 +25,29 @@ public class PurchaseRestController {
     }
 
     @GetMapping
-    public List<PurchaseDto> getAll() {
-        return purchaseService.getAllPurchases().stream()
-                .map(p -> new PurchaseDto(p.getId(), p.getBookId(), p.getCustomerName(),
-                        p.getQuantity(), p.getTotalPrice(), p.getCreatedAt()))
-                .toList();
+    public List<PurchaseDto> getAll(Principal principal, Authentication authentication) {
+        boolean admin = authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+        return purchaseService.getPurchasesFor(principal.getName(), admin)
+                .stream().map(this::toDto).toList();
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public PurchaseDto create(@Valid @RequestBody CreatePurchaseRequest request) {
-        Purchase purchase = purchaseService.createPurchase(
-                request.bookId(), request.customerName(), request.quantity());
-        return new PurchaseDto(purchase.getId(), purchase.getBookId(),
-                purchase.getCustomerName(), purchase.getQuantity(),
-                purchase.getTotalPrice(), purchase.getCreatedAt());
+    public PurchaseDto create(@Valid @RequestBody CreatePurchaseRequest request, Principal principal) {
+        Purchase p = purchaseService.createPurchase(request.bookId(), principal.getName(), request.quantity());
+        return toDto(p);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable String id) {
+        purchaseService.deletePurchase(id);
+    }
+
+    private PurchaseDto toDto(Purchase p) {
+        return new PurchaseDto(p.getId(), p.getBookId(), p.getCustomerName(),
+                p.getQuantity(), p.getTotalPrice(), p.getCreatedAt());
     }
 
     public record CreatePurchaseRequest(String bookId, String customerName, int quantity) {}

@@ -26,4 +26,14 @@ public class DataInitializer {
             System.out.println(">>> Books in repository: " + bookRepository.findAll().size());
         };
     }
+    @Bean
+    CommandLineRunner initUsers(org.example.infrastructure.persistance.UserJpaRepository users,
+                                org.springframework.security.crypto.password.PasswordEncoder encoder) {
+        return args -> {
+            if (!users.existsById("admin")) {
+                users.save(new org.example.domain.User(
+                        "admin", encoder.encode("password"), org.example.domain.Role.ADMIN));
+            }
+        };
+    }
 }

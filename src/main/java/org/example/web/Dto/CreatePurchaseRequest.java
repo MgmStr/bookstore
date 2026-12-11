@@ -5,13 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record CreatePurchaseRequest(
-        @NotBlank(message = "bookId must not be blank")
-        String bookId,
-
-        @NotBlank(message = "customerName must not be blank")
-        String customerName,
-
+        @NotBlank(message = "bookId must not be blank") String bookId,
         @NotNull(message = "quantity must not be null")
-        @Min(value = 1, message = "quantity must be at least 1")
-        int quantity
+        @Min(value = 1, message = "quantity must be at least 1") int quantity
 ) {}

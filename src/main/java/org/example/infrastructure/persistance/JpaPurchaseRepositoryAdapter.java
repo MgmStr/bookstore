@@ -20,4 +20,8 @@ public class JpaPurchaseRepositoryAdapter implements PurchaseRepository {
     @Override public List<Purchase> findAll() { return jpa.findAll(); }
     @Override public long count() { return jpa.count(); }
     @Override public Purchase save(Purchase purchase) { return jpa.save(purchase); }
+    @Override
+    public void deleteById(String Id){
+        if (jpa.existsById(Id)) jpa.deleteById(Id);
+    }
 }

@@ -23,12 +23,21 @@ public class SecurityConfig {
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/checkout", "/purchases").permitAll()
+                        // страницы и статика — публично
+                        .requestMatchers("/", "/login", "/checkout", "/purchases",
+                                "/style.css", "/js/**").permitAll()
                         .requestMatchers("/api/auth/**").permitAll()
 
+                        // книги: чтение — всем, запись — только админ
                         .requestMatchers(HttpMethod.GET, "/api/books/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/purchases").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/purchases").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/books").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/books/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/books/**").hasRole("ADMIN")
+
+                        // покупки: создание/чтение — USER или ADMIN, удаление — только админ
+                        .requestMatchers(HttpMethod.POST, "/api/purchases").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/purchases").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/purchases/**").hasRole("ADMIN")
 
                         .anyRequest().authenticated()
                 )
@@ -36,5 +45,9 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
+    }
+    @Bean
+    public org.springframework.security.crypto.password.PasswordEncoder passwordEncoder() {
+        return new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
     }
 }
