@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface PurchaseRepository {
     List<Purchase> findAll();
+    long count();
     Purchase save(Purchase purchase);
 }

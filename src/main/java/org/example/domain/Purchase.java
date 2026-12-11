@@ -1,15 +1,33 @@
 package org.example.domain;
 
+import jakarta.persistence.*;
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Objects;
 
+@Entity
+@Table(name = "purchases")
 public class Purchase {
-    private final String id;
-    private final String bookId;
-    private final String customerName;
-    private final int quantity;
-    private final double totalPrice;
-    private final LocalDateTime createdAt;
+
+    @Id
+    private String id;
+
+    @Column(name = "book_id", nullable = false)
+    private String bookId;
+
+    @Column(name = "customer_name", nullable = false)
+    private String customerName;
+
+    @Column(nullable = false)
+    private int quantity;
+
+    @Column(name = "total_price", nullable = false)
+    private double totalPrice;
+
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt;
+
+    protected Purchase() {}
 
     public Purchase(String id, String bookId, String customerName,
                     int quantity, double totalPrice, LocalDateTime createdAt) {
@@ -17,31 +35,15 @@ public class Purchase {
         this.bookId = Objects.requireNonNull(bookId);
         this.customerName = Objects.requireNonNull(customerName);
         this.quantity = quantity;
-        this.totalPrice = Objects.requireNonNull(totalPrice);
+        this.totalPrice = totalPrice;
         this.createdAt = Objects.requireNonNull(createdAt);
     }
 
-    public String getId() {
-        return id;
-    }
-
-    public String getBookId() {
-        return bookId;
-    }
-
-    public String getCustomerName() {
-        return customerName;
-    }
-
-    public int getQuantity() {
-        return quantity;
-    }
-
-    public double getTotalPrice() {
-        return totalPrice;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
+    // геттеры
+    public String getId() { return id; }
+    public String getBookId() { return bookId; }
+    public String getCustomerName() { return customerName; }
+    public int getQuantity() { return quantity; }
+    public double getTotalPrice() { return totalPrice; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 }

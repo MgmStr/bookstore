@@ -2,6 +2,7 @@ package org.example.infrastructure;
 
 import org.example.application.BookRepository;
 import org.example.domain.Book;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,6 +11,7 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Repository
+@Profile("!inmemory")
 public class BookDB implements BookRepository {
     private final Map<String, Book> storage = new ConcurrentHashMap<>();
 
