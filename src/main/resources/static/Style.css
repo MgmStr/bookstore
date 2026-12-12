@@ -197,7 +197,6 @@ select:focus {
 }
 .success-link:hover { text-decoration: underline; }
 
-/* ---------- Пустое состояние ---------- */
 .empty {
     background: var(--surface);
     border-radius: var(--radius);
@@ -213,7 +212,6 @@ select:focus {
 }
 .empty a:hover { text-decoration: underline; }
 
-/* ---------- Адаптив ---------- */
 @media (max-width: 560px) {
     .container { padding: 20px 14px 48px; }
     .page-header h1 { font-size: 1.4rem; }

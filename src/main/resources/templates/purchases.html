@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Мои покупки</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/Style.css}">
 </head>
 <body>
 <main class="container">
@@ -19,36 +19,59 @@
         <a th:href="@{/purchases}" href="/purchases">Мои покупки</a>
     </nav>
 
-    <p th:if="${#lists.isEmpty(purchases)}" class="empty">
-        Покупок пока нет. <a th:href="@{/checkout}">Оформить первую покупку →</a>
-    </p>
-
-    <div class="table-wrap" th:unless="${#lists.isEmpty(purchases)}">
+    <div class="table-wrap" id="tableWrap" hidden>
         <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Книга (ID)</th>
-                <th>Покупатель</th>
-                <th class="num">Кол-во</th>
-                <th class="num">Сумма</th>
-                <th>Дата</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="p : ${purchases}">
-                <td th:text="${p.id}">1</td>
-                <td th:text="${p.bookId}">1</td>
-                <td th:text="${p.customerName}">Иван</td>
-                <td class="num" th:text="${p.quantity}">1</td>
-                <td class="num" th:text="|${p.totalPrice} ₽|">0 ₽</td>
-                <td th:text="${p.createdAt}">—</td>
-            </tr>
-            </tbody>
+            <thead><tr>
+                <th>ID</th><th>Книга (ID)</th><th>Покупатель</th>
+                <th class="num">Кол-во</th><th class="num">Сумма</th><th>Дата</th><th></th>
+            </tr></thead>
+            <tbody id="purchasesBody"></tbody>
         </table>
     </div>
+    <p id="emptyMsg" class="empty" hidden>Покупок пока нет. <a href="/checkout">Оформить первую покупку →</a></p>
+    <p id="errorMsg" class="message error" hidden></p>
 </main>
+<script th:src="@{/auth.js}"></script>
+<script th:src="@{/nav.js}"></script>
+<script>
+    if (!requireAuth()) throw new Error('redirecting');
+    (async () => {
+        try {
+            const res = await fetch('/api/purchases', { headers: authHeaders() });
+            if (res.status === 401 || res.status === 403) { logout(); return; }
+            const list = await res.json();
+            if (!list.length) { document.getElementById('emptyMsg').hidden = false; return; }
+            document.getElementById('tableWrap').hidden = false;
+            const tbody = document.getElementById('purchasesBody');
+            list.forEach(p => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${p.id}</td><td>${p.bookId}</td><td>${p.customerName}</td>
+                <td class="num">${p.quantity}</td><td class="num">${p.totalPrice} ₽</td>
+                <td>${p.createdAt}</td>`;
+                if (isAdmin()) {
+                    const td = document.createElement('td');
+                    const btn = document.createElement('button');
+                    btn.className = 'btn';
+                    btn.textContent = 'Удалить';
+                    btn.style.cssText = 'padding:6px 12px;font-size:.85rem';
+                    btn.addEventListener('click', async () => {
+                        if (!confirm('Удалить покупку?')) return;
+                        const r = await fetch('/api/purchases/' + p.id, {
+                            method: 'DELETE', headers: authHeaders()
+                        });
+                        if (r.ok) tr.remove();
+                        else alert('Не удалось удалить');
+                    });
+                    td.appendChild(btn); tr.appendChild(td);
+                }
+                tbody.appendChild(tr);
+            });
+        } catch (e) {
+            const el = document.getElementById('errorMsg');
+            el.textContent = 'Ошибка: ' + e.message; el.hidden = false;
+        }
+    })();
+</script>
 
-<script th:src="@{/js/nav.js}"></script>
 </body>
 </html>

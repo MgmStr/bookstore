@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Вход — Книжный магазин</title>
+    <link rel="stylesheet" th:href="@{/Style.css}">
+</head>
+<body>
+<main class="container">
+    <header class="page-header">
+        <h1>Книжный магазин</h1>
+        <p class="subtitle">Войдите или зарегистрируйтесь</p>
+    </header>
+    <section class="card">
+        <form id="authForm" class="form">
+            <label class="field"><span>Имя пользователя</span>
+                <input type="text" id="username" required></label>
+            <label class="field"><span>Пароль</span>
+                <input type="password" id="password" required></label>
+            <div style="display:flex; gap:10px; flex-wrap:wrap">
+                <button type="submit" class="btn">Войти</button>
+                <button type="button" class="btn" id="registerBtn"
+                        style="background:linear-gradient(135deg,#10b981,#059669)">Зарегистрироваться</button>
+            </div>
+        </form>
+        <p id="message" class="message" role="status"></p>
+    </section>
+</main>
+<script th:src="@{/auth.js}"></script>
+<script>
+    if (getToken()) window.location.href = '/';
+
+    const msg = document.getElementById('message');
+    async function submit(path) {
+        msg.textContent = ''; msg.className = 'message';
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value;
+        if (!username || !password) return;
+        try {
+            const res = await fetch('/api/auth' + path, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({username, password})
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) { setAuth(data.token, data.role, data.username); window.location.href = '/'; }
+            else { msg.textContent = 'Ошибка: ' + (data.error || res.status); msg.classList.add('error'); }
+        } catch (e) { msg.textContent = 'Ошибка сети: ' + e.message; msg.classList.add('error'); }
+    }
+    document.getElementById('authForm').addEventListener('submit', e => { e.preventDefault(); submit('/login'); });
+    document.getElementById('registerBtn').addEventListener('click', () => submit('/register'));
+</script>
+</body>
+</html>

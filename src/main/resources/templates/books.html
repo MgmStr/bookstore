@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Книжный магазин — Книги</title>
-    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="stylesheet" th:href="@{/Style.css}">
 </head>
 <body>
 <main class="container">
@@ -22,6 +22,16 @@
     <p th:if="${#lists.isEmpty(books)}" class="empty">Книг пока нет.</p>
 
     <div class="table-wrap" th:unless="${#lists.isEmpty(books)}">
+        <section class="card" id="adminPanel" hidden style="margin-top:24px">
+            <h2 style="margin-top:0;font-size:1.1rem">Добавить книгу</h2>
+            <form id="addBookForm" class="form" style="max-width:100%">
+                <label class="field"><span>Название</span><input type="text" id="newTitle" required></label>
+                <label class="field"><span>Автор</span><input type="text" id="newAuthor" required></label>
+                <label class="field"><span>Цена, ₽</span><input type="number" id="newPrice" step="0.01" min="0" required></label>
+                <button type="submit" class="btn">Добавить</button>
+            </form>
+            <p id="adminMsg" class="message"></p>
+        </section>
         <table>
             <thead>
             <tr>
@@ -41,6 +51,30 @@
     </div>
 </main>
 
-<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/nav.js}"></script>
+<script th:src="@{/auth.js}"></script>
+<script>
+    if (isAdmin()) document.getElementById('adminPanel').hidden = false;
+
+    document.getElementById('addBookForm')?.addEventListener('submit', async e => {
+        e.preventDefault();
+        const msg = document.getElementById('adminMsg');
+        msg.textContent = ''; msg.className = 'message';
+        const body = {
+            title:  document.getElementById('newTitle').value.trim(),
+            author: document.getElementById('newAuthor').value.trim(),
+            price:  parseFloat(document.getElementById('newPrice').value)
+        };
+        try {
+            const res = await fetch('/api/books', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json', ...authHeaders()},
+                body: JSON.stringify(body)
+            });
+            if (res.ok) { window.location.reload(); }
+            else { msg.textContent = 'Ошибка: ' + res.status; msg.classList.add('error'); }
+        } catch (err) { msg.textContent = 'Ошибка сети: ' + err.message; msg.classList.add('error'); }
+    });
+</script>
 </body>
 </html>

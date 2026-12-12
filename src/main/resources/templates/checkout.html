@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Оформление покупки</title>
-  <link rel="stylesheet" th:href="@{/style.css}">
+  <link rel="stylesheet" th:href="@{/Style.css}">
 </head>
 <body>
 <main class="container">
@@ -32,10 +32,8 @@
         </select>
       </label>
 
-      <label class="field">
-        <span>Ваше имя</span>
-        <input type="text" id="customerName" placeholder="Иван Иванов" required>
-      </label>
+      <label class="field"><span>Покупатель</span>
+        <input type="text" id="customerName" readonly></label>
 
       <label class="field">
         <span>Количество</span>
@@ -50,8 +48,11 @@
   </section>
 </main>
 
-<script th:src="@{/js/nav.js}"></script>
+<script th:src="@{/nav.js}"></script>
+<script th:src="@{/auth.js}"></script>
 <script>
+  if (!requireAuth()) throw new Error('redirecting');
+  document.getElementById('customerName').value = getUsername();
   document.getElementById('purchaseForm').addEventListener('submit', async (e) => {
     e.preventDefault();
 
@@ -66,7 +67,6 @@
 
     const body = {
       bookId: document.getElementById('bookId').value,
-      customerName: document.getElementById('customerName').value.trim(),
       quantity: parseInt(document.getElementById('quantity').value, 10)
     };
 
@@ -75,7 +75,8 @@
     try {
       const response = await fetch(form.dataset.apiUrl, {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
+        headers: {
+          'Content-Type': 'application/json', ...authHeaders()},
         body: JSON.stringify(body)
       });
 

@@ -8,7 +8,6 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-@Profile("inmemory")
 public class JpaPurchaseRepositoryAdapter implements PurchaseRepository {
 
     private final PurchaseJpaRepository jpa;

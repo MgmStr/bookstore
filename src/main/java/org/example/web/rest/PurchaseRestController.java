@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.example.application.PurchaseService;
 import org.example.domain.Purchase;
+import org.example.web.Dto.CreatePurchaseRequest;
 import org.example.web.Dto.PurchaseDto;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
@@ -35,8 +36,10 @@ public class PurchaseRestController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public PurchaseDto create(@Valid @RequestBody CreatePurchaseRequest request, Principal principal) {
-        Purchase p = purchaseService.createPurchase(request.bookId(), principal.getName(), request.quantity());
-        return toDto(p);
+        System.out.println(">>> CONTROLLER REACHED! Principal: " + (principal != null ? principal.getName() : "null"));
+        Purchase purchase = purchaseService.createPurchase(
+                request.bookId(), principal.getName(), request.quantity());
+        return toDto(purchase);
     }
 
     @DeleteMapping("/{id}")
@@ -50,5 +53,4 @@ public class PurchaseRestController {
                 p.getQuantity(), p.getTotalPrice(), p.getCreatedAt());
     }
 
-    public record CreatePurchaseRequest(String bookId, String customerName, int quantity) {}
 }

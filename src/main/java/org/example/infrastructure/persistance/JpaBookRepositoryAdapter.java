@@ -9,7 +9,6 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-@Profile("inmemory")
 public class JpaBookRepositoryAdapter implements BookRepository {
 
     private final BookJpaRepository jpa;
